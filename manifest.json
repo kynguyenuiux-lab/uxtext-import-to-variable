@@ -1,0 +1,15 @@
+{
+  "name": "UXText Import Variable",
+  "id": "uxtext-variable-sync",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://docs.google.com",
+      "https://api.allorigins.win",
+      "https://cors-anywhere.herokuapp.com"
+    ]
+  }
+}

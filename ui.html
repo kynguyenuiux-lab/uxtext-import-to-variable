@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>App Translations Sync</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --r: 12px; }
+    html,body { margin:0; font: 13px/1.45 Inter, ui-sans-serif, -apple-system, Segoe UI, Roboto, Arial; color:#111827; }
+    .wrap { padding: 14px; }
+    h3 { margin: 0 0 10px; font-size: 14px; }
+    label { display:block; margin: 8px 0 4px; font-weight: 600; }
+    input[type="text"] {
+      width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #e5e7eb; border-radius: var(--r);
+      outline:none;
+    }
+    input[type="text"]:focus { border-color:#3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    textarea {
+      width:100%; box-sizing:border-box; padding:10px; border:1px solid #e5e7eb; border-radius:var(--r);
+      resize:vertical; min-height: 180px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .row { display:flex; gap:8px; align-items:center; margin-top:10px; }
+    button {
+      padding:8px 12px; border:0; border-radius: var(--r); background:#111827; color:#fff; font-weight:600; cursor:pointer;
+    }
+    button.secondary { background:#f3f4f6; color:#111827; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .hint { color:#6b7280; margin-top:6px; }
+    .bar { margin-top:12px; background:#f3f4f6; border:1px solid #e5e7eb; height:10px; border-radius:999px; overflow:hidden; }
+    .bar > span { display:block; height:100%; width:0%; background: linear-gradient(90deg,#60a5fa,#3b82f6); transition:width .2s ease; }
+    .stats { margin-top:8px; color:#374151; display:flex; gap:10px; font-variant-numeric: tabular-nums; }
+    .status { margin-top:6px; min-height:18px; }
+    .log { margin-top:10px; height:120px; overflow:auto; background:#fcfcfd; border:1px solid #eee; border-radius:var(--r); padding:8px; white-space:pre-wrap; color:#374151; }
+    .footnote { margin-top:8px; font-size:12px; color:#6b7280; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h3>App Translations Sync</h3>
+
+    <label for="collection">Collection name</label>
+    <input id="collection" type="text" placeholder="App Translations" value="App Translations" />
+
+    <label for="modes">Modes (tên hiển thị, có thể kèm mã trong ngoặc)</label>
+    <input id="modes" type="text" value="English (en), Khmer (km), Chinese (zh)" />
+    <div class="hint">Bạn có thể chỉ nhập mã: <em>en,km,zh</em> hoặc tên: <em>English,Khmer,Chinese</em>. Nếu có dạng <code>English (en)</code> plugin sẽ dùng tên là “English (en)” và mã là “en”.</div>
+
+    <label for="json">JSON nội dung (group/key → lang → string)</label>
+    <textarea id="json" spellcheck="false" placeholder='{
+  "Common": {
+    "selectDate": { "en": "Select Date", "km": "ជ្រើស​កាលបរិច្ឆេទ", "zh": "选择日期" },
+    "selectTime": { "en": "Select Time", "km": "ជ្រើស​ពេលវេលា", "zh": "选择时间" }
+  },
+  "gPay": {
+    "addGPaySuccessTitle": {
+      "en": "Added...",
+      "km": "បាន​បន្ថែម...",
+      "zh": "成功添加到..."
+    }
+  }
+}'></textarea>
+
+    <div class="row">
+  <button id="sync">Create / Update Variables</button>
+  <button id="cancel" class="secondary">Hủy</button>
+</div>
+<div style="margin-top:8px;">
+  <button id="importJsonBtn" type="button" style="background:#eab308; color:#111; font-weight:600; border-radius:8px; border:none; cursor:pointer;">Import JSON</button>
+  <input type="file" id="jsonFile" accept="application/json" style="display:none;" />
+</div>
+    </div>
+
+    <div class="bar"><span id="bar"></span></div>
+    <div class="stats">
+      <div><strong id="pct">0%</strong></div>
+      <div>Đã xử lý: <span id="done">0</span>/<span id="total">0</span></div>
+      <div>Lỗi: <span id="err">0</span></div>
+    </div>
+
+    <div id="status" class="status">Sẵn sàng.</div>
+    <div id="log" class="log" hidden></div>
+
+    <div class="footnote">Mẹo: Bạn có thể dùng key dạng <code>Group/Key</code> hoặc JSON lồng nhau; plugin sẽ tự tạo group theo <code>/</code>.</div>
+  </div>
+
+  <script>
+    // Import JSON button logic
+    document.addEventListener("DOMContentLoaded", function() {
+      const importBtn = $("importJsonBtn");
+      const jsonFile = $("jsonFile");
+      const jsonInput = $("json");
+      if (importBtn && jsonFile && jsonInput) {
+        importBtn.addEventListener("click", function() {
+          jsonFile.value = "";
+          jsonFile.click();
+        });
+        jsonFile.addEventListener("change", function(e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function(evt) {
+            try {
+              var text = evt.target.result;
+              var obj = JSON.parse(text);
+              var pretty = JSON.stringify(obj, null, 2);
+              jsonInput.value = pretty;
+              jsonInput.style.borderColor = '#eab308';
+              jsonInput.style.background = '#fffbe6';
+            } catch (err) {
+              alert("File không phải là JSON hợp lệ!");
+            }
+          };
+          reader.readAsText(file, "utf-8");
+        });
+      }
+    });
+    const $ = (id) => document.getElementById(id);
+    const collection = $("collection");
+    const modes = $("modes");
+    const jsonInput = $("json");
+    const syncBtn = $("sync");
+    const cancelBtn = $("cancel");
+    const bar = $("bar"), pct = $("pct"), done = $("done"), total = $("total"), err = $("err");
+    const statusEl = $("status"), logEl = $("log");
+    let running = false;
+
+    function lockUI(lock) {
+      running = lock;
+      [collection, modes, jsonInput, syncBtn].forEach(el => el.disabled = lock);
+      cancelBtn.disabled = !lock;
+    }
+    function setProgress({ percent=0, processed=0, totalCount=0, errors=0, note="" }) {
+      bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+      pct.textContent = Math.round(percent) + "%";
+      done.textContent = processed;
+      total.textContent = totalCount;
+      err.textContent = errors;
+      if (note) statusEl.textContent = note;
+    }
+    function appendLog(line) {
+      logEl.hidden = false;
+      const now = new Date().toLocaleTimeString();
+      logEl.textContent += `[${now}] ${line}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    syncBtn.onclick = () => {
+      let text = (jsonInput.value || "").trim();
+      if (!text) { statusEl.textContent = "Vui lòng dán JSON."; return; }
+      let modesText = (modes.value || "").trim();
+      const colName = (collection.value || "App Translations").trim();
+
+      lockUI(true);
+      setProgress({ percent:0, processed:0, totalCount:0, errors:0, note:"Bắt đầu…" });
+      logEl.textContent = ""; logEl.hidden = true;
+
+      parent.postMessage({ pluginMessage: {
+        type: "sync",
+        collectionName: colName,
+        modesText,
+        jsonText: text
+      }}, "*");
+    };
+
+    cancelBtn.onclick = () => {
+      if (!running) return;
+      parent.postMessage({ pluginMessage: { type: "cancel" } }, "*");
+    };
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage || {};
+      if (msg.type === "progress") setProgress(msg), msg.log && appendLog(msg.log);
+      if (msg.type === "done") { setProgress(msg); appendLog(msg.summary||""); lockUI(false); statusEl.textContent = "Hoàn tất."; }
+      if (msg.type === "error") { lockUI(false); appendLog(msg.message||"Lỗi không xác định"); statusEl.textContent = msg.message||"Có lỗi xảy ra."; }
+      if (msg.type === "canceled") { lockUI(false); statusEl.textContent = "Đã hủy."; appendLog("Người dùng đã hủy."); }
+    };
+  </script>
+</body>
+</html>

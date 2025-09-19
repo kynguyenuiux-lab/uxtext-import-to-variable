@@ -1,0 +1,98 @@
+{
+  "data": [
+    {
+      "group": "Common",
+      "keys": [
+        {
+          "id": 1,
+          "keyName": "selectDate",
+          "fullKey": "Common.selectDate",
+          "translations": {
+            "en": "Select Date",
+            "km": "เลือกวันที่",
+            "zh": "选择日期"
+          }
+        },
+        {
+          "id": 2,
+          "keyName": "selectTime",
+          "fullKey": "Common.selectTime",
+          "translations": {
+            "en": "Select Time",
+            "km": "เลือกเวลา",
+            "zh": "选择时间"
+          }
+        },
+        {
+          "id": 3,
+          "keyName": "value",
+          "fullKey": "Common.value",
+          "translations": {
+            "en": "Value",
+            "km": "ค่า",
+            "zh": "值"
+          }
+        },
+        {
+          "id": 4,
+          "keyName": "remove",
+          "fullKey": "Common.remove",
+          "translations": {
+            "en": "Remove",
+            "km": "ลบ",
+            "zh": "移除"
+          }
+        }
+      ]
+    },
+    {
+      "group": "gPay",
+      "keys": [
+        {
+          "id": 5,
+          "keyName": "addGPaySuccessTitle",
+          "fullKey": "Common.addGPaySuccessTitle",
+          "translations": {
+            "en": "Added to GPay Successfully",
+            "km": "เพิ่มลงใน GPay สำเร็จแล้ว",
+            "zh": "成功添加到 GPay"
+          }
+        },
+        {
+          "id": 6,
+          "keyName": "addGPaySuccessDescription",
+          "fullKey": "Common.addGPaySuccessDescription",
+          "translations": {
+            "en": "Your card is ready to pay in stores with GPay",
+            "km": "บัตรของคุณพร้อมใช้งานเพื่อชำระเงินในร้านค้าด้วย GPay",
+            "zh": "您的卡片已准备好在商店使用 GPay"
+          }
+        },
+        {
+          "id": 7,
+          "keyName": "guideToGPay",
+          "fullKey": "Common.guideToGPay",
+          "translations": {
+            "en": "Guide to GPay",
+            "km": "คู่มือการใช้ GPay",
+            "zh": "GPay 使用指南"
+          }
+        },
+        {
+          "id": 8,
+          "keyName": "viewGPayCard",
+          "fullKey": "Common.viewGPayCard",
+          "translations": {
+            "en": "View Card",
+            "km": "ดูบัตร",
+            "zh": "查看卡片"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "totalKeys": 8,
+    "languages": ["en", "km", "zh"]
+  }
+}
